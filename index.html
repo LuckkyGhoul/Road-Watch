@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Road Watch — Dehradun</title>
+  <style>
+    :root{
+      /* 5-color palette: 1 primary, 1 accent, 3 neutrals */
+      --bg: #0b1220;         /* dark navy background */
+      --text: #e6edf6;       /* near-white text */
+      --muted: #9fb1c6;      /* muted blue-gray */
+      --primary: #00c2a8;    /* bright teal (brand) */
+      --accent: #ff7a59;     /* warm orange accent */
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.25);
+      --border: rgba(230, 237, 246, 0.12); /* derived from --text alpha */
+      --surface: rgba(255,255,255,0.04);   /* translucent surface on dark */
+      --surface-2: rgba(255,255,255,0.06); /* slightly stronger surface */
+    }
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;padding:0;background:var(--bg);color:var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+      line-height:1.55
+    }
+    a{color:var(--primary);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .container{max-width:1200px;margin:0 auto;padding:16px}
+    header{
+      position:sticky;top:0;z-index:50;
+      background:linear-gradient(180deg, rgba(11,18,32,0.92), rgba(11,18,32,0.70));
+      backdrop-filter:saturate(1.2) blur(6px);
+      border-bottom:1px solid var(--border)
+    }
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
+    .brand-badge{
+      width:36px;height:36px;border-radius:10px;background:var(--primary);
+      display:grid;place-items:center;color:#001a14;font-weight:900;box-shadow:var(--shadow)
+    }
+    .actions{display:flex;flex-wrap:wrap;gap:10px}
+    .btn{
+      border:1px solid var(--border);
+      padding:10px 14px;border-radius:999px;background:var(--surface);color:var(--text);
+      font-weight:600;transition:.2s;box-shadow:0 2px 0 rgba(0,0,0,0.25)
+    }
+    .btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+    .btn-primary{background:var(--primary);color:#001a14;border-color:transparent}
+    .btn-accent{background:var(--accent);color:#2b0b01;border-color:transparent}
+    .section{margin:24px 0}
+    .h1{font-size:28px;font-weight:900;letter-spacing:.3px;margin:8px 0 4px}
+    .sub{color:var(--muted);font-weight:500;margin:0}
+
+    /* Hero slider (crossfade) */
+    .hero{position:relative;margin:18px auto 10px;max-width:1100px;aspect-ratio:16/7;border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+    .slides{position:absolute;inset:0}
+    .slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;animation:fade 28s infinite ease-in-out}
+    .slide:nth-child(1){animation-delay:0s; opacity:1}
+    .slide:nth-child(2){animation-delay:7s}
+    .slide:nth-child(3){animation-delay:14s}
+    .slide:nth-child(4){animation-delay:21s}
+    @keyframes fade{
+      0%{opacity:0}
+      6%{opacity:1}
+      22%{opacity:1}
+      28%{opacity:0}
+      100%{opacity:0}
+    }
+    .hero-overlay{
+      position:absolute;inset:0;
+      background:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.55) 38%, rgba(0,0,0,0.65));
+      display:flex;align-items:flex-end;justify-content:center;padding:18px
+    }
+    .hero-title{
+      color:#fff;text-align:center;font-size:20px;font-weight:800;letter-spacing:.35px;
+      background:rgba(0,0,0,0.45);padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.2)
+    }
+
+    /* Quick actions grid */
+    .grid{display:grid;grid-template-columns:1fr;gap:14px;margin:18px 0}
+    @media (min-width:720px){ .grid{grid-template-columns:repeat(4,1fr)} }
+    .card{
+      background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;
+      box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px
+    }
+    .card h3{margin:0;font-size:16px;font-weight:800;letter-spacing:.2px}
+    .card p{margin:0;color:var(--muted);font-size:14px}
+    .card .cta{margin-top:auto;display:flex;gap:10px}
+
+    /* Panels */
+    .panel{
+      background:var(--surface-2);border:1px solid var(--border);
+      border-radius:18px;padding:18px;box-shadow:var(--shadow)
+    }
+    .panel h2{margin:0 0 8px;font-size:20px;font-weight:900}
+    .row{display:flex;flex-wrap:wrap;gap:12px}
+    .field{flex:1 1 240px;display:flex;flex-direction:column;gap:6px}
+    label{font-weight:700;font-size:13px;color:var(--text)}
+
+    input[type="text"], input[type="file"], select, textarea{
+      appearance:none;border:1px solid var(--border);border-radius:12px;
+      padding:10px 12px;font-size:14px;background:var(--surface);color:var(--text)
+    }
+    ::placeholder{color:rgba(230,237,246,0.45)}
+    textarea{min-height:90px;resize:vertical}
+    .hint{font-size:12px;color:var(--muted)}
+    .list{display:grid;gap:10px;margin-top:8px}
+
+    .chip{
+      display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;
+      background:rgba(0,194,168,0.18);color:#b7fff2;font-weight:700;font-size:12px
+    }
+    .status{display:inline-flex;gap:8px;align-items:center}
+    .status-dot{width:10px;height:10px;border-radius:999px;background:var(--muted)}
+    .status-submitted{background:#8aa0b8}
+    .status-review{background:#ffb97f}
+    .status-progress{background:#64b5f6}
+    .status-resolved{background:#66bb6a}
+
+    /* Map */
+    .map-wrap{border-radius:18px;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow)}
+    iframe.map{width:100%;height:380px;border:0;display:block;filter:contrast(1.02) saturate(1.05)}
+    .map-foot{
+      display:flex;justify-content:space-between;align-items:center;padding:10px;
+      background:var(--surface);border-top:1px solid var(--border)
+    }
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
+      border:1px solid var(--border);background:var(--surface);color:var(--text)
+    }
+
+    /* Loading spinner */
+    .loading{
+      display:inline-block;width:16px;height:16px;border:2px solid var(--border);
+      border-top-color:var(--primary);border-radius:50%;animation:spin 0.8s linear infinite
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* Footer */
+    footer{padding:30px 16px;color:var(--muted);text-align:center}
+    @media (prefers-reduced-motion: reduce) {
+      .slide { animation: none; }
+      .slide:nth-child(1) { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">RW</div>
+        <div>
+          <div class="h1" style="margin:0">Road Watch</div>
+          <p class="sub" aria-live="polite">a pothole and broken road reporter</p>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="#report">Report issue</a>
+        <a class="btn" href="#progress">Track progress</a>
+        <a class="btn btn-accent" href="#routes">Find route</a>
+        <a class="btn" href="#map">Map</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-label="Dehradun roads and landmarks">
+      <div class="slides" aria-hidden="true">
+        <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1596495578067-8a5bffb5f062?auto=format&fit=crop&w=1600&q=80');" role="img" aria-label="Pothole on a city road in Dehradun"></div>
+        <div class="slide" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/0/06/Dehradun_Clock_Tower_%28Ghanta_Ghar%29.jpg');" role="img" aria-label="Clock Tower (Ghanta Ghar), Dehradun"></div>
+        <div class="slide" style="background-image:url('https://images.unsplash.com/photo-1575968289150-915d39b70f5a?auto=format&fit=crop&w=1600&q=80');" role="img" aria-label="Broken road surface close-up"></div>
+        <div class="slide" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/0/01/Forest_Research_Institute%2C_Dehradun.jpg');" role="img" aria-label="Forest Research Institute, Dehradun"></div>
+      </div>
+      <div class="hero-overlay">
+        <div class="hero-title">Crowdsourced alerts for safer, smoother Dehradun streets</div>
+      </div>
+    </section>
+
+    <section class="grid" aria-label="Primary actions">
+      <article class="card">
+        <h3>Report pothole</h3>
+        <p>Snap a photo and pin the location to help the city fix it faster.</p>
+        <div class="cta"><a class="btn btn-primary" href="#report">Start report</a></div>
+      </article>
+      <article class="card">
+        <h3>Report broken road</h3>
+        <p>Surface cracks, fissures, or eroding edges—log issues with details.</p>
+        <div class="cta"><a class="btn btn-primary" href="#report">Start report</a></div>
+      </article>
+      <article class="card">
+        <h3>Report street light</h3>
+        <p>Damaged or non-functional street lights affecting safety.</p>
+        <div class="cta"><a class="btn btn-primary" href="#report">Start report</a></div>
+      </article>
+      <article class="card">
+        <h3>Find route (Dehradun)</h3>
+        <p>Fastest path between popular spots with hazard warnings and delays.</p>
+        <div class="cta"><a class="btn btn-accent" href="#routes">Plan route</a></div>
+      </article>
+    </section>
+
+    <section id="report" class="panel section" aria-labelledby="report-title">
+      <h2 id="report-title">Report an issue</h2>
+      <div class="row">
+        <div class="field">
+          <label for="type">Issue Type</label>
+          <select id="type">
+            <option value="pothole">🕳️ Pothole</option>
+            <option value="broken-road">🚧 Broken Road</option>
+            <option value="street-light">💡 Street Light Damage</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="place">Place</label>
+          <input id="place" list="places" type="text" placeholder="Choose a location" />
+          <datalist id="places"></datalist>
+          <p class="hint">Select from the list for accurate coordinates.</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="landmark">Landmark</label>
+          <input id="landmark" type="text" placeholder="Nearby landmark or reference point" />
+        </div>
+        <div class="field">
+          <label for="quantity">Quantity (Number of issues)</label>
+          <input id="quantity" type="number" min="1" value="1" placeholder="1" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="date">Date</label>
+          <input id="date" type="date" />
+        </div>
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" placeholder="Add details such as size, lanes affected, type of damage, etc."></textarea>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" id="submitReport" type="button">Submit report</button>
+        <span id="reportMsg" class="hint" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section id="progress" class="panel section" aria-labelledby="progress-title">
+      <h2 id="progress-title">All Community Reports</h2>
+      <div class="row">
+        <button class="btn" id="refreshBtn" type="button">🔄 Refresh Reports</button>
+        <span class="hint">Click refresh to see latest updates</span>
+      </div>
+      <div id="reportsList" class="list" aria-live="polite"></div>
+    </section>
+
+    <section id="routes" class="panel section" aria-labelledby="route-title">
+      <h2 id="route-title">Find route within Dehradun</h2>
+      <div class="row">
+        <div class="field">
+          <label for="origin">Origin</label>
+          <input id="origin" list="places" type="text" placeholder="Clock Tower" />
+        </div>
+        <div class="field">
+          <label for="destination">Destination</label>
+          <input id="destination" list="places" type="text" placeholder="ISBT Dehradun" />
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-accent" id="findRoute" type="button">Search route</button>
+        <span id="routeMsg" class="hint" role="status" aria-live="polite"></span>
+      </div>
+      <div id="routeResult" class="list"></div>
+    </section>
+
+    <section id="map" class="section">
+      <div class="map-wrap">
+        <iframe
+          class="map"
+          title="Dehradun Map (OpenStreetMap)"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=77.95%2C30.23%2C78.12%2C30.40&layer=mapnik&marker=30.3165%2C78.0322"
+          style="border:0"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+        <div class="map-foot">
+          <span class="pill">Focused on Dehradun • Ghanta Ghar marker</span>
+          <a class="btn" target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/?mlat=30.3165&mlon=78.0322#map=12/30.3165/78.0322">Open larger map</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Road Watch · Civic platform for Dehradun · Crowdsourced alerts and insights
+  </footer>
+
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // ------------------------------
+    // Supabase Configuration
+    // ------------------------------
+    const SUPABASE_URL = 'https://crunnwobyuqcjzpsqhle.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNydW5ud29ieXVxY2p6cHNxaGxlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMyNzA4MTIsImV4cCI6MjA3ODg0NjgxMn0.kKVpLGlkMvowh5pY24CXn5hzNOk7y0zsppvxoqnsXMA';
+    
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false
+      },
+      global: {
+        headers: {}
+      }
+    });
+
+    // ------------------------------
+    // Data: Popular Dehradun places
+    // ------------------------------
+    const PLACES = {
+      "Clock Tower (Ghanta Ghar)": { lat: 30.3165, lon: 78.0322 },
+      "Rajpur Road": { lat: 30.3542, lon: 78.0748 },
+      "Paltan Bazaar": { lat: 30.3198, lon: 78.0328 },
+      "Dehradun Railway Station": { lat: 30.3175, lon: 78.0290 },
+      "ISBT Dehradun": { lat: 30.2683, lon: 78.0091 },
+      "Forest Research Institute (FRI)": { lat: 30.3446, lon: 77.9976 },
+      "Indian Military Academy (IMA)": { lat: 30.3435, lon: 77.9745 },
+      "Pacific Mall": { lat: 30.3449, lon: 78.0125 },
+      "Mussoorie Diversion": { lat: 30.3868, lon: 78.0807 },
+      "Sahastradhara": { lat: 30.3877, lon: 78.1310 }
+    };
+
+    // Populate datalist
+    const placesDL = document.getElementById('places');
+    Object.keys(PLACES).forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      placesDL.appendChild(opt);
+    });
+
+    // ------------------------------
+    // Report submission & rendering
+    // ------------------------------
+    const typeEl = document.getElementById('type');
+    const placeEl = document.getElementById('place');
+    const landmarkEl = document.getElementById('landmark');
+    const quantityEl = document.getElementById('quantity');
+    const dateEl = document.getElementById('date');
+    const descriptionEl = document.getElementById('description');
+    const submitReportBtn = document.getElementById('submitReport');
+    const reportMsgEl = document.getElementById('reportMsg');
+    const reportsListEl = document.getElementById('reportsList');
+
+    // Set today's date as default
+    dateEl.valueAsDate = new Date();
+
+    // Submit report to Supabase
+    submitReportBtn.addEventListener('click', async ()=>{
+      const type = typeEl.value;
+      const place = (placeEl.value || '').trim();
+      const landmark = (landmarkEl.value || '').trim();
+      const quantity = parseInt(quantityEl.value) || 1;
+      const date = dateEl.value;
+      const description = (descriptionEl.value || '').trim();
+      
+      console.log('Submit clicked:', {type, place, landmark, quantity, date, description});
+      
+      if(!place){
+        reportMsgEl.textContent = 'Please select a place from the list.';
+        return;
+      }
+      
+      if(!date){
+        reportMsgEl.textContent = 'Please select a date.';
+        return;
+      }
+      
+      console.log('Validation passed');
+      
+      reportMsgEl.innerHTML = '<span class="loading"></span> Submitting...';
+      submitReportBtn.disabled = true;
+      
+      try {
+        console.log('Attempting to insert into Supabase...');
+        const insertData = {
+          type: type,
+          place: place,
+          landmark: landmark || null,
+          quantity: quantity,
+          date: date,
+          description: description || null,
+          status: "pending"
+        };
+        console.log('Insert data:', insertData);
+        
+        const response = await supabase
+          .from("reports")
+          .insert(insertData)
+          .select();
+        
+        const { data, error } = response;
+        
+        console.log('Supabase response:', {data, error});
+        
+        submitReportBtn.disabled = false;
+        
+        if(error){
+          reportMsgEl.textContent = "Error: " + (error.message || 'Unknown error');
+          console.error('Supabase error:', error);
+          return;
+        }
+        
+        reportMsgEl.textContent = "✅ Report submitted successfully!";
+        typeEl.value = "pothole";
+        placeEl.value = "";
+        landmarkEl.value = "";
+        quantityEl.value = "1";
+        dateEl.valueAsDate = new Date();
+        descriptionEl.value = "";
+        
+        // Reload reports
+        loadReports();
+        
+        // Scroll to reports section
+        setTimeout(() => {
+          document.getElementById('progress').scrollIntoView({ behavior: 'smooth' });
+        }, 500);
+      } catch(err) {
+        submitReportBtn.disabled = false;
+        reportMsgEl.textContent = "Error: " + (err.message || 'Unknown error');
+        console.error('Submit error:', err);
+      }
+    });
+
+    // Load all reports from Supabase
+    async function loadReports(){
+      reportsListEl.innerHTML = '<div class="hint"><span class="loading"></span> Loading reports...</div>';
+      
+      try {
+        const response = await supabase
+          .from('reports')
+          .select('*')
+          .order('created_at', { ascending: false });
+        
+        const { data, error } = response;
+        
+        if(error){
+          reportsListEl.innerHTML = `
+            <div class="panel">
+              <h3 style="color:var(--accent);margin:0 0 8px">⚠️ Database Error</h3>
+              <p style="margin:0 0 8px">${error.message || 'Unknown error'}</p>
+              <p class="hint" style="margin:0">
+                <strong>Common fixes:</strong><br>
+                1. Check if RLS policies are set correctly in Supabase<br>
+                2. Or disable RLS: ALTER TABLE reports DISABLE ROW LEVEL SECURITY;
+              </p>
+            </div>
+          `;
+          console.error('Supabase load error:', error);
+          return;
+        }
+        
+        console.log('Reports loaded successfully:', data?.length || 0);
+        const reports = data || [];
+        renderReports(reports);
+      } catch(err) {
+        reportsListEl.innerHTML = '<div class="hint">Error connecting to database: ' + (err.message || 'Unknown error') + '</div>';
+        console.error('Load reports error:', err);
+      }
+    }
+
+    function statusClass(status){
+      const s = (status || '').toLowerCase();
+      if(s.includes('pending')) return 'status-submitted';
+      if(s.includes('in progress') || s.includes('progress')) return 'status-progress';
+      if(s.includes('completed') || s.includes('resolved')) return 'status-resolved';
+      return 'status-submitted';
+    }
+
+    function getTypeIcon(type){
+      switch(type){
+        case 'pothole': return '🕳️ Pothole';
+        case 'broken-road': return '🚧 Broken Road';
+        case 'street-light': return '💡 Street Light';
+        default: return '📍 ' + type;
+      }
+    }
+
+    function renderReports(list){
+      reportsListEl.innerHTML = '';
+      if(list.length === 0){
+        const empty = document.createElement('div');
+        empty.className = 'hint';
+        empty.textContent = 'No reports yet. Create your first report above.';
+        reportsListEl.appendChild(empty);
+        return;
+      }
+      
+      list.forEach(r=>{
+        const item = document.createElement('div');
+        item.className = 'panel';
+        const when = new Date(r.created_at).toLocaleString();
+        const reportDate = r.date ? new Date(r.date).toLocaleDateString() : 'N/A';
+        const st = r.status || 'pending';
+        
+        item.innerHTML = `
+          <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+            <div style="flex:1 1 260px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+                <div class="chip">${getTypeIcon(r.type)}</div>
+                <div class="status">
+                  <span class="status-dot ${statusClass(st)}"></span>
+                  <strong>${escapeHtml(st)}</strong>
+                </div>
+              </div>
+              <h3 style="margin:0 0 4px;font-size:16px">📍 ${escapeHtml(r.place)}</h3>
+              <p style="margin:0 0 4px;color:var(--muted);font-size:14px">${escapeHtml(r.landmark || 'No landmark specified')}</p>
+              <p style="margin:0 0 8px;color:var(--muted)">${escapeHtml(r.description || 'No description provided')}</p>
+              <p style="margin:0 0 8px;color:var(--muted);font-size:13px">
+                <strong>Quantity:</strong> ${r.quantity || 1} · 
+                <strong>Date:</strong> ${reportDate} · 
+                <span class="hint">Submitted: ${when}</span>
+              </p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                ${st.toLowerCase() === 'pending' ? `
+                  <button class="btn btn-primary" onclick="markAsCompleted(${r.id})" style="padding:8px 14px;font-size:12px">
+                    ✅ Mark as Completed
+                  </button>
+                ` : ''}
+                <button class="btn" onclick="deleteReport(${r.id})" style="padding:8px 14px;font-size:12px;background:rgba(229,9,20,0.2);border-color:rgba(229,9,20,0.4)">
+                  🗑️ Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        reportsListEl.appendChild(item);
+      });
+    }
+
+    // Mark report as completed
+    window.markAsCompleted = async function(reportId){
+      try {
+        const { error } = await supabase
+          .from('reports')
+          .update({ status: 'completed' })
+          .eq('id', reportId);
+        
+        if(error){
+          alert('Error updating report: ' + error.message);
+          console.error('Update error:', error);
+          return;
+        }
+        
+        alert('✅ Report marked as completed!');
+        loadReports(); // Refresh the list
+      } catch(err) {
+        alert('Error: ' + err.message);
+        console.error('Mark completed error:', err);
+      }
+    };
+
+    // Delete report
+    window.deleteReport = async function(reportId){
+      if(!confirm('Are you sure you want to delete this report?')) return;
+      
+      try {
+        const { error } = await supabase
+          .from('reports')
+          .delete()
+          .eq('id', reportId);
+        
+        if(error){
+          alert('Error deleting report: ' + error.message);
+          console.error('Delete error:', error);
+          return;
+        }
+        
+        alert('🗑️ Report deleted successfully!');
+        loadReports(); // Refresh the list
+      } catch(err) {
+        alert('Error: ' + err.message);
+        console.error('Delete error:', err);
+      }
+    };
+
+    function escapeHtml(s){ 
+      return (s||'').replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c])); 
+    }
+
+    // ------------------------------
+    // Real-time subscription (disabled - enable RLS in Supabase if needed)
+    // ------------------------------
+    function setupRealtimeSubscription(){
+      // Real-time disabled - you can enable it by:
+      // 1. Going to Supabase Dashboard > Database > Replication
+      // 2. Enable replication for 'reports' table
+      // 3. Set up Row Level Security (RLS) policies
+      console.log('Real-time updates disabled. Enable replication in Supabase to activate.');
+    }
+
+    // Initial load
+    loadReports();
+    setupRealtimeSubscription();
+
+    // Refresh button
+    const refreshBtn = document.getElementById('refreshBtn');
+    if(refreshBtn){
+      refreshBtn.addEventListener('click', ()=>{
+        loadReports();
+      });
+    }
+
+    // ------------------------------
+    // Routing (Dijkstra on small graph)
+    // ------------------------------
+    const EDGES = [
+      ["Clock Tower (Ghanta Ghar)","Rajpur Road"],
+      ["Clock Tower (Ghanta Ghar)","Paltan Bazaar"],
+      ["Paltan Bazaar","Dehradun Railway Station"],
+      ["Dehradun Railway Station","ISBT Dehradun"],
+      ["Clock Tower (Ghanta Ghar)","Forest Research Institute (FRI)"],
+      ["Forest Research Institute (FRI)","Indian Military Academy (IMA)"],
+      ["Indian Military Academy (IMA)","ISBT Dehradun"],
+      ["Rajpur Road","Mussoorie Diversion"],
+      ["Mussoorie Diversion","Sahastradhara"],
+      ["Rajpur Road","Pacific Mall"],
+      ["Pacific Mall","ISBT Dehradun"]
+    ];
+    
+    function toRad(d){ return d * Math.PI/180; }
+    function haversine(a,b){
+      const R = 6371;
+      const dLat = toRad(b.lat - a.lat);
+      const dLon = toRad(b.lon - a.lon);
+      const lat1 = toRad(a.lat);
+      const lat2 = toRad(b.lat);
+      const h = Math.sin(dLat/2)**2 + Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLon/2)**2;
+      return 2*R*Math.asin(Math.sqrt(h));
+    }
+    
+    const GRAPH = {};
+    EDGES.forEach(([u,v])=>{
+      const w = haversine(PLACES[u], PLACES[v]);
+      GRAPH[u] ??= {}; GRAPH[v] ??= {};
+      GRAPH[u][v] = w; GRAPH[v][u] = w;
+    });
+
+    const originEl = document.getElementById('origin');
+    const destEl = document.getElementById('destination');
+    const findRouteBtn = document.getElementById('findRoute');
+    const routeMsgEl = document.getElementById('routeMsg');
+    const routeResultEl = document.getElementById('routeResult');
+
+    findRouteBtn.addEventListener('click', async ()=>{
+      const o = originEl.value.trim();
+      const d = destEl.value.trim();
+      routeMsgEl.textContent = '';
+      routeResultEl.innerHTML = '';
+
+      if(!PLACES[o] || !PLACES[d]){
+        routeMsgEl.textContent = 'Please select origin and destination from the list.';
+        return;
+      }
+      if(o === d){
+        routeMsgEl.textContent = 'Origin and destination are the same.';
+        return;
+      }
+      
+      routeMsgEl.innerHTML = '<span class="loading"></span> Calculating route and checking for hazards...';
+      
+      const res = dijkstra(GRAPH, o, d);
+      if(!res){ 
+        routeMsgEl.textContent = 'No route found in the Dehradun graph.'; 
+        return; 
+      }
+      
+      const { path, distance } = res;
+      
+      // Check for reports along the route
+      try {
+        const { data: allReports, error } = await supabase
+          .from('reports')
+          .select('*')
+          .eq('status', 'pending');
+        
+        if(error){
+          console.error('Error fetching reports:', error);
+        }
+        
+        // Find reports that match locations on the path
+        const hazardsOnRoute = (allReports || []).filter(report => 
+          path.includes(report.place)
+        );
+        
+        // Calculate delays based on hazards
+        const baseTimeMinutes = (distance / 40) * 60; // Assuming 40 km/h average speed
+        const delayPerHazard = 3; // 3 minutes delay per hazard
+        const totalHazards = hazardsOnRoute.reduce((sum, r) => sum + (r.quantity || 1), 0);
+        const totalDelay = totalHazards * delayPerHazard;
+        const totalTime = baseTimeMinutes + totalDelay;
+        
+        routeMsgEl.textContent = '';
+        
+        const km = distance.toFixed(2);
+        const panel = document.createElement('div');
+        panel.className = 'panel';
+        
+        // Time estimate section
+        const timeSection = document.createElement('div');
+        timeSection.style.marginBottom = '16px';
+        timeSection.style.padding = '12px';
+        timeSection.style.background = 'var(--surface)';
+        timeSection.style.borderRadius = '12px';
+        timeSection.style.border = '1px solid var(--border)';
+        
+        timeSection.innerHTML = `
+          <h3 style="margin:0 0 8px;font-size:16px;color:var(--primary)">⏱️ Time Estimate</h3>
+          <div style="display:grid;gap:8px">
+            <div style="display:flex;justify-content:space-between">
+              <span>Base Travel Time:</span>
+              <strong>${baseTimeMinutes.toFixed(0)} minutes</strong>
+            </div>
+            ${totalHazards > 0 ? `
+              <div style="display:flex;justify-content:space-between;color:var(--accent)">
+                <span>⚠️ Hazard Delays (${totalHazards} hazards):</span>
+                <strong>+${totalDelay} minutes</strong>
+              </div>
+            ` : ''}
+            <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border)">
+              <span style="font-size:16px;font-weight:700">Total Expected Time:</span>
+              <strong style="font-size:16px;color:var(--primary)">${totalTime.toFixed(0)} minutes</strong>
+            </div>
+          </div>
+        `;
+        
+        panel.appendChild(timeSection);
+        
+        // Route path
+        const routeSection = document.createElement('div');
+        routeSection.style.marginBottom = '16px';
+        routeSection.innerHTML = `
+          <h3 style="margin:0 0 6px;font-size:16px">🗺️ Recommended Path</h3>
+          <p class="hint" style="margin:0 0 8px">Distance: <strong>${km} km</strong></p>
+        `;
+        
+        const ul = document.createElement('ul');
+        ul.style.margin='0'; 
+        ul.style.paddingLeft='18px';
+        
+        path.forEach((name, idx)=>{
+          const li = document.createElement('li');
+          const hazardsHere = hazardsOnRoute.filter(r => r.place === name);
+          const hasHazard = hazardsHere.length > 0;
+          
+          li.innerHTML = `
+            ${idx === 0 ? 'Start: ' : (idx === path.length-1 ? 'Finish: ' : '→ ')} ${name}
+            ${hasHazard ? `<span style="color:var(--accent);font-weight:700"> ⚠️ ${hazardsHere.reduce((sum, h) => sum + (h.quantity || 1), 0)} hazard(s)</span>` : ''}
+          `;
+          ul.appendChild(li);
+        });
+        routeSection.appendChild(ul);
+        panel.appendChild(routeSection);
+        
+        // Hazards details
+        if(hazardsOnRoute.length > 0){
+          const hazardSection = document.createElement('div');
+          hazardSection.style.marginBottom = '16px';
+          hazardSection.style.padding = '12px';
+          hazardSection.style.background = 'rgba(255, 122, 89, 0.1)';
+          hazardSection.style.borderRadius = '12px';
+          hazardSection.style.border = '1px solid rgba(255, 122, 89, 0.3)';
+          
+          hazardSection.innerHTML = `
+            <h3 style="margin:0 0 8px;font-size:16px;color:var(--accent)">⚠️ Hazards on Route</h3>
+          `;
+          
+          const hazardList = document.createElement('div');
+          hazardList.style.display = 'grid';
+          hazardList.style.gap = '8px';
+          
+          hazardsOnRoute.forEach(h => {
+            const hazardItem = document.createElement('div');
+            hazardItem.style.padding = '8px';
+            hazardItem.style.background = 'var(--surface)';
+            hazardItem.style.borderRadius = '8px';
+            hazardItem.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:start">
+                <div>
+                  <strong>${escapeHtml(h.place)}</strong>
+                  ${h.landmark ? `<span style="color:var(--muted)"> - ${escapeHtml(h.landmark)}</span>` : ''}
+                  <div class="hint">Quantity: ${h.quantity || 1} · Delay: ~${(h.quantity || 1) * delayPerHazard} min</div>
+                </div>
+              </div>
+            `;
+            hazardList.appendChild(hazardItem);
+          });
+          
+          hazardSection.appendChild(hazardList);
+          panel.appendChild(hazardSection);
+        }
+        
+        // Map link
+        const oCoord = PLACES[o]; 
+        const dCoord = PLACES[d];
+        const osmDir = `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${oCoord.lat},${oCoord.lon};${dCoord.lat},${dCoord.lon}`;
+        const links = document.createElement('div');
+        links.innerHTML = `<a class="btn" target="_blank" rel="noreferrer" href="${osmDir}">Open in OpenStreetMap directions</a>`;
+        panel.appendChild(links);
+        
+        routeResultEl.appendChild(panel);
+        
+      } catch(err) {
+        console.error('Route calculation error:', err);
+        routeMsgEl.textContent = 'Error calculating route with hazards.';
+      }
+    });
+
+    function dijkstra(graph, source, target){
+      const dist = {}, prev = {}, visited = new Set();
+      Object.keys(graph).forEach(k => dist[k] = Infinity);
+      dist[source] = 0;
+      
+      while(true){
+        let u = null, best = Infinity;
+        for(const v in dist){
+          if(!visited.has(v) && dist[v] < best){ 
+            best = dist[v]; 
+            u = v; 
+          }
+        }
+        if(u === null) break;
+        if(u === target) break;
+        visited.add(u);
+        
+        for(const nbr in graph[u]){
+          const alt = dist[u] + graph[u][nbr];
+          if(alt < dist[nbr]){ 
+            dist[nbr] = alt; 
+            prev[nbr] = u; 
+          }
+        }
+      }
+      
+      if(!(target in dist) || dist[target] === Infinity) return null;
+      
+      const path = [];
+      let cur = target;
+      while(cur){ 
+        path.unshift(cur); 
+        cur = prev[cur]; 
+        if(cur === source && !path.includes(source)){ 
+          path.unshift(source); 
+          break; 
+        } 
+        if(cur && !prev[cur] && cur !== source && cur !== target){ 
+          break; 
+        } 
+      }
+      if(path[0] !== source) path.unshift(source);
+      
+      return { path, distance: dist[target] };
+    }
+  </script>
+</body>
+</html>
